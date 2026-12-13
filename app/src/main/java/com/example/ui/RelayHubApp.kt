@@ -279,6 +279,7 @@ fun RelayHubApp(
               onOpenUnknownSourcesSettings = viewModel::openUnknownSourcesSettings,
               onViewChangelog = viewModel::openChangelog,
               onRequestNotificationPermission = requestNotificationPermissionIfNeeded,
+              onConfigureRepository = { navigateToRoute(RelayRoutes.SETTINGS) },
             )
           }
           composable(RelayRoutes.RELEASES) {

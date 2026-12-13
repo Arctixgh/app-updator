@@ -67,8 +67,14 @@ fun ReleasesScreen(
       ) {
         Column(modifier = Modifier.weight(1f)) {
           Text("GitHub Releases", style = MaterialTheme.typography.headlineMedium)
+          val repoLabel =
+            if (uiState.settings.githubOwner.isNotBlank() && uiState.settings.githubRepo.isNotBlank()) {
+              "${uiState.settings.githubOwner}/${uiState.settings.githubRepo}"
+            } else {
+              "No repository set"
+            }
           Text(
-            text = "${uiState.settings.githubOwner}/${uiState.settings.githubRepo} • ${uiState.settings.channel.label}",
+            text = "$repoLabel • ${uiState.settings.channel.label}",
             style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )

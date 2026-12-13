@@ -26,7 +26,7 @@ class UpdateCheckWorker(
     val manager = app.updateManager
     val settings = manager.settingsRepository.getCurrentSettings()
 
-    if (!settings.autoCheckEnabled) {
+    if (!settings.autoCheckEnabled || settings.githubOwner.isBlank() || settings.githubRepo.isBlank()) {
       return Result.success()
     }
 

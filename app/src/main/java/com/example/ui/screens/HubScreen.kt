@@ -85,6 +85,7 @@ fun HubScreen(
   onOpenUnknownSourcesSettings: () -> Unit,
   onViewChangelog: (ReleaseInfo) -> Unit,
   onRequestNotificationPermission: () -> Unit,
+  onConfigureRepository: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   LazyColumn(
@@ -114,6 +115,7 @@ fun HubScreen(
         onInstall = onInstall,
         onOpenUnknownSourcesSettings = onOpenUnknownSourcesSettings,
         onViewChangelog = onViewChangelog,
+        onConfigureRepository = onConfigureRepository,
       )
     }
 
@@ -190,8 +192,14 @@ private fun HeroHubBanner(uiState: RelayHubUiState) {
             color = Color.White,
           )
           Spacer(modifier = Modifier.height(4.dp))
+          val repoDisplay =
+            if (uiState.settings.githubOwner.isNotBlank() && uiState.settings.githubRepo.isNotBlank()) {
+              "${uiState.settings.githubOwner}/${uiState.settings.githubRepo}"
+            } else {
+              "Not configured (set in Settings)"
+            }
           Text(
-            text = "Source: ${uiState.settings.githubOwner}/${uiState.settings.githubRepo}",
+            text = "Source: $repoDisplay",
             style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFontFamily),
             color = Color(0xFFCBD5E1),
             maxLines = 1,
@@ -253,6 +261,7 @@ private fun UpdateStatusActionCard(
   onInstall: () -> Unit,
   onOpenUnknownSourcesSettings: () -> Unit,
   onViewChangelog: (ReleaseInfo) -> Unit,
+  onConfigureRepository: () -> Unit,
 ) {
   val statusColors = LocalRelayStatusColors.current
   val canInstall = uiState.buildTelemetry?.canRequestPackageInstalls == true
@@ -300,6 +309,35 @@ private fun UpdateStatusActionCard(
               Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
               Spacer(Modifier.width(8.dp))
               Text(stringResource(R.string.action_check_updates))
+            }
+          }
+
+          is UpdateState.NotConfigured -> {
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.SpaceBetween,
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Column(modifier = Modifier.weight(1f)) {
+                Text("Configure GitHub Release Source", style = MaterialTheme.typography.titleMedium)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                  "Enter your GitHub owner and repository name in Settings to enable automatic release checks.",
+                  style = MaterialTheme.typography.bodySmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+              StatusPill(
+                text = "Setup",
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+              )
+            }
+            Button(
+              onClick = onConfigureRepository,
+              modifier = Modifier.fillMaxWidth().testTag("configure_repo_button"),
+            ) {
+              Text("Configure Repository")
             }
           }
 

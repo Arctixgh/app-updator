@@ -98,8 +98,10 @@ fun SettingsScreen(
     // Target GitHub Repository
     item {
       SettingsCard(title = "GitHub Releases Source") {
+        val endpointOwner = ownerInput.trim().ifBlank { "<owner>" }
+        val endpointRepo = repoInput.trim().ifBlank { "<repo>" }
         Text(
-          text = "HTTPS API Endpoint: https://api.github.com/repos/${ownerInput.trim()}/${repoInput.trim()}/releases",
+          text = "HTTPS API Endpoint: https://api.github.com/repos/$endpointOwner/$endpointRepo/releases",
           style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -137,12 +139,17 @@ fun SettingsScreen(
             onClick = onResetRepository,
             modifier = Modifier.testTag("reset_repo_button"),
           ) {
-            Text("Default")
+            Text(if (BuildConfig.DEFAULT_GITHUB_OWNER.isNotBlank()) "Default" else "Clear")
           }
         }
+        val defaultSummary =
+          if (BuildConfig.DEFAULT_GITHUB_OWNER.isNotBlank() && BuildConfig.DEFAULT_GITHUB_REPO.isNotBlank()) {
+            "${BuildConfig.DEFAULT_GITHUB_OWNER}/${BuildConfig.DEFAULT_GITHUB_REPO}"
+          } else {
+            "Set via GITHUB_REPOSITORY at CI build or configured above"
+          }
         Text(
-          text =
-            "BuildConfig default: ${BuildConfig.DEFAULT_GITHUB_OWNER}/${BuildConfig.DEFAULT_GITHUB_REPO}",
+          text = "BuildConfig default: $defaultSummary",
           style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFontFamily),
           color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

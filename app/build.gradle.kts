@@ -28,10 +28,10 @@ android {
     val envRepo = System.getenv("GITHUB_REPOSITORY")?.split("/")?.takeIf { it.size == 2 }
     val defaultOwner = (project.findProperty("GITHUB_REPO_OWNER") as String?)
       ?: envRepo?.get(0)
-      ?: "relayhub-org"
+      ?: "Arctixgh"
     val defaultRepo = (project.findProperty("GITHUB_REPO_NAME") as String?)
       ?: envRepo?.get(1)
-      ?: "relayhub-android"
+      ?: "app-updator"
     buildConfigField("String", "DEFAULT_GITHUB_OWNER", "\"${defaultOwner.replace("\"", "")}\"")
     buildConfigField("String", "DEFAULT_GITHUB_REPO", "\"${defaultRepo.replace("\"", "")}\"")
 

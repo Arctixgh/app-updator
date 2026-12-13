@@ -80,6 +80,8 @@ enum class UpdateErrorType {
 sealed interface UpdateState {
   data object Idle : UpdateState
 
+  data object NotConfigured : UpdateState
+
   data object Checking : UpdateState
 
   data class UpToDate(val checkedAtMillis: Long, val latestRelease: ReleaseInfo? = null) :

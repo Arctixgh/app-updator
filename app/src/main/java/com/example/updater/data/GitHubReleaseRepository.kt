@@ -143,8 +143,9 @@ class GitHubReleaseRepository(
         }
 
         if (code == 404) {
-          val msg = "Repository '$cleanOwner/$cleanRepo' or its releases were not found (HTTP 404)."
-          diagnostics.log("GitHub API", DiagnosticLevel.ERROR, "Repository not found", msg)
+          val msg =
+            "Repository '$cleanOwner/$cleanRepo' was not found or is private (HTTP 404). Verify the repo is public and has published releases."
+          diagnostics.log("GitHub API", DiagnosticLevel.WARNING, "Repository not found", msg)
           return ReleaseFetchResult.Failure(msg, isNetworkError = false)
         }
 

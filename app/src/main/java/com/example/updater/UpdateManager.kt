@@ -153,10 +153,22 @@ class UpdateManager(
     checkJob =
       scope.launch {
         lastCheckAttemptElapsedMs = android.os.SystemClock.elapsedRealtime()
-        _updateState.value = UpdateState.Checking
         val settings = settingsRepository.getCurrentSettings()
         val telemetry = readBuildTelemetry()
         _buildTelemetry.value = telemetry
+
+        if (settings.githubOwner.isBlank() || settings.githubRepo.isBlank()) {
+          diagnostics.log(
+            "Updater",
+            DiagnosticLevel.INFO,
+            "GitHub source not configured",
+            "Set a GitHub owner and repository in Settings to check for updates.",
+          )
+          _updateState.value = UpdateState.NotConfigured
+          return@launch
+        }
+
+        _updateState.value = UpdateState.Checking
 
         diagnostics.log(
           "Updater",
@@ -614,13 +626,23 @@ class UpdateManager(
   suspend fun resetGitHubRepository() {
     settingsRepository.resetGitHubRepositoryToDefault()
     val settings = settingsRepository.getCurrentSettings()
-    diagnostics.log(
-      "Settings",
-      DiagnosticLevel.INFO,
-      "Reset GitHub source",
-      "Restored BuildConfig default: ${settings.githubOwner}/${settings.githubRepo}.",
-    )
-    checkForUpdates(force = true, triggerSource = "Repo Reset")
+    if (settings.githubOwner.isBlank() || settings.githubRepo.isBlank()) {
+      diagnostics.log(
+        "Settings",
+        DiagnosticLevel.INFO,
+        "Cleared GitHub source",
+        "No BuildConfig default configured; waiting for repository input.",
+      )
+      _updateState.value = UpdateState.NotConfigured
+    } else {
+      diagnostics.log(
+        "Settings",
+        DiagnosticLevel.INFO,
+        "Reset GitHub source",
+        "Restored BuildConfig default: ${settings.githubOwner}/${settings.githubRepo}.",
+      )
+      checkForUpdates(force = true, triggerSource = "Repo Reset")
+    }
   }
 
   suspend fun setAutoCheck(enabled: Boolean) {
