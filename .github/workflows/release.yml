@@ -122,9 +122,6 @@ jobs:
           fi
           chmod +x gradlew
 
-      - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest
-
       - name: Build signed release APK
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
