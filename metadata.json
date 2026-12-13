@@ -1,0 +1,6 @@
+{
+  "name": "RelayHub",
+  "description": "Automatic APK update system and release hub powered by GitHub Releases with SHA-256 and signature verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
